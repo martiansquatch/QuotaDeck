@@ -11,9 +11,10 @@ schedule, keeps the latest reading per provider, and raises notifications and th
   each a port of its Codenotch provider with its own test coverage in `tests-readers/`.
 - **Planned (stubs only):** Cursor, Muse and Devin. Their `readers/<Provider>/` folders hold a
   one-line README and no code, so their keys say "not installed" unless a fixture stands in.
-- **429 hold-off:** per-reader backoff styles (`Ladder`, `LadderCapped`, `Flat`), persisted
-  deadlines and the `ReaderManaged` hold-off scope have landed (PRs #11-#14); OpenCode pins the
-  capped ladder, Codex the flat wait, and Claude manages its own hold-off (details below).
+- **429 hold-off:** per-reader backoff styles (`Ladder` and `Flat` in PR #10, `LadderCapped` in
+  #11) on top of the persisted per-reader deadline, plus the `ReaderManaged` hold-off scope
+  (PRs #11-#14), have landed; OpenCode pins the capped ladder, Codex the flat wait, and Claude
+  manages its own hold-off (details below).
 - **Not yet checked on hardware:** no human has done the on-keypad visual check yet (see
   [Seeing it on the keypad](#seeing-it-on-the-keypad)); everything above is verified by tests only.
 
