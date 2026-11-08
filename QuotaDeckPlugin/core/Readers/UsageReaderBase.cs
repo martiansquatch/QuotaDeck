@@ -98,9 +98,11 @@ public abstract class UsageReaderBase : IUsageReader
 
     /// <summary>
     /// How this reader waits after a 429: <see cref="ReaderConfig.RateLimitBackoff"/> unless the
-    /// provider's own Swift counterpart pins a different one — Codex waits flat
-    /// (<c>CodexLocalProvider.swift</c>), Claude climbs the ladder — in which case the pinned
-    /// choice wins.
+    /// provider's own Swift counterpart pins a different one and the reader overrides this — Codex
+    /// waits flat (<c>CodexLocalProvider.swift</c>), OpenCode takes the capped ladder — in which
+    /// case the pinned choice wins. Claude does not pin: it follows the setting (the ladder by
+    /// default) and only takes the <see cref="HoldOffScope.ReaderManaged"/> hold-off scope, which
+    /// changes where the deadline is checked, not how long the wait is.
     /// </summary>
     protected virtual RateLimitBackoff RateLimitBackoffStyle => this.Config.RateLimitBackoff;
 
