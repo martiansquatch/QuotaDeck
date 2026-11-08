@@ -5,8 +5,10 @@ LCD keys of the Logitech MX Creative Keypad.
 
 **Status: Phase 2c ("plugin host").** The state engine in `core/` is joined by the plugin's reader
 host and seven provider keys: the host discovers provider modules, fetches on the schedule, keeps
-the latest reading per provider, and raises notifications and the panel pulse. No provider reader is
-implemented yet — every key says "not installed" unless a fixture stands in for it.
+the latest reading per provider, and raises notifications and the panel pulse. Working readers:
+Claude, Codex, OpenCode, Antigravity and Muse (`readers/Muse/`, a port of Codenotch's
+`MuseLocalProvider` with a pinned flat 429 wait). Cursor and Devin have no reader yet, so their keys
+say "not installed" unless a fixture stands in for them.
 
 ## Requirements
 
