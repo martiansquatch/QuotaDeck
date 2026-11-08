@@ -30,11 +30,14 @@ public sealed class ReaderConfig
     public double StaleAfterMinutes { get; set; } = RefreshSchedule.StaleAfterMinutes;
 
     /// <summary>
-    /// How this reader waits after a 429: the <see cref="RateLimitBackoff.Ladder"/> (the default;
-    /// Claude, OpenCode) or the flat <see cref="RateLimitBackoff.Flat"/> (Codex, Devin, Muse).
-    /// Written as a name in config.json. A reader whose provider's Swift counterpart pins a choice
-    /// says so in its own file and this value is not consulted — see
-    /// <c>UsageReaderBase.RateLimitBackoffStyle</c>.
+    /// How this reader waits after a 429: <see cref="RateLimitBackoff.Ladder"/> (the default),
+    /// <see cref="RateLimitBackoff.LadderCapped"/> or <see cref="RateLimitBackoff.Flat"/>. Written as
+    /// a name in config.json. A reader whose provider's Swift counterpart pins a choice overrides
+    /// <c>UsageReaderBase.RateLimitBackoffStyle</c> and this value is not consulted: Codex pins
+    /// <c>Flat</c> and OpenCode pins <c>LadderCapped</c>. Claude and Antigravity do not pin, so they
+    /// follow this value and get the ladder by default (Claude's reader takes the
+    /// <c>ReaderManaged</c> hold-off scope, which changes where the deadline is checked, not how long
+    /// the wait is). Devin and Muse would want <c>Flat</c> but have no reader yet.
     /// </summary>
     [JsonPropertyName("rateLimitBackoff")]
     [JsonConverter(typeof(JsonStringEnumConverter))]
