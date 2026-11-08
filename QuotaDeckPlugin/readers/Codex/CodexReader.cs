@@ -64,9 +64,8 @@ public sealed class CodexReader : UsageReaderBase
     /// Whether the extra Spark / code-review windows are read.
     ///
     /// Port of <c>Preferences.storedShowCodexExtraLimits()</c>
-    /// (<c>Sources/Settings/Preferences.swift:699-703</c>): absent means on. A reader option rather
-    /// than a settings field because core's <c>ReaderConfig</c> has no per-provider options bag;
-    /// the gap is listed in the PR.
+    /// (<c>Sources/Settings/Preferences.swift:699-703</c>): absent means on. Set from
+    /// <c>providers.codex.options.showExtraLimits</c> in config.json by <see cref="CodexModule"/>.
     /// </summary>
     public bool ShowExtraLimits { get; init; } = true;
 

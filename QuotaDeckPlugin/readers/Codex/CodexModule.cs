@@ -34,7 +34,14 @@ public sealed class CodexModule : IProviderModule
     /// </summary>
     public string HomeDirectory { get; init; } = CodexProfile.HomeDirectory;
 
-    /// <summary>Whether the extra Spark / code-review windows are read; see <see cref="CodexReader.ShowExtraLimits"/>.</summary>
+    /// <summary>The <c>config.json</c> key under <c>providers.codex.options</c> that switches the extra windows.</summary>
+    public const string ShowExtraLimitsOption = "showExtraLimits";
+
+    /// <summary>
+    /// Whether the extra Spark / code-review windows are read when <c>config.json</c> does not say;
+    /// see <see cref="CodexReader.ShowExtraLimits"/>. A boolean <c>showExtraLimits</c> in the
+    /// provider's <c>options</c> wins over this; anything else there leaves this default in place.
+    /// </summary>
     public bool ShowExtraLimits { get; init; } = true;
 
     /// <summary>Where the extra-profile note goes; defaults to <c>Trace.WriteLine</c>.</summary>
@@ -46,8 +53,10 @@ public sealed class CodexModule : IProviderModule
     /// </summary>
     public IUsageReader CreateReader(ReaderContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
         this.LogExtraProfilesOnce();
-        return new CodexReader(context, this.HomeDirectory) { ShowExtraLimits = this.ShowExtraLimits };
+        var showExtraLimits = context.Config.Options.GetBool(ShowExtraLimitsOption, this.ShowExtraLimits);
+        return new CodexReader(context, this.HomeDirectory) { ShowExtraLimits = showExtraLimits };
     }
 
     /// <summary>A cheap presence probe: Codex is here when the default profile's session file is.</summary>

@@ -171,6 +171,98 @@ public class SettingsTests
         Assert.Equal(CountdownStyle.Hours, repaired.CountdownStyle);
     }
 
+    /// <summary>
+    /// A provider's <c>options</c> bag, present: booleans and strings are read by key (ignoring
+    /// case), unknown keys are kept and written back, and the bag round-trips.
+    /// </summary>
+    [Fact]
+    public void ProviderOptionsArePresentReadByKeyAndRoundTrip()
+    {
+        var settings = Load("""{ "providers": { "codex": { "options": { "showExtraLimits": false, "someFutureKey": "x" } } } }""");
+        settings.Normalize();
+
+        var options = settings.Providers["codex"].Options;
+        Assert.False(options.GetBool("showExtraLimits", true));
+        Assert.False(options.GetBool("ShowExtraLimits", true));
+        Assert.Equal("x", options.GetString("someFutureKey", "fallback"));
+        Assert.True(options.GetBool("notThere", true));
+
+        var json = JsonSerializer.Serialize(settings);
+        using var document = JsonDocument.Parse(json);
+        var written = document.RootElement.GetProperty("providers").GetProperty("codex").GetProperty("options");
+        Assert.False(written.GetProperty("showExtraLimits").GetBoolean());
+        Assert.Equal("x", written.GetProperty("someFutureKey").GetString());
+
+        var roundTrip = Load(json);
+        roundTrip.Normalize();
+        Assert.False(roundTrip.Providers["codex"].Options.GetBool("showExtraLimits", true));
+    }
+
+    /// <summary>
+    /// No <c>options</c> key, or no provider entry at all, is an empty bag: every option takes the
+    /// reader's own default.
+    /// </summary>
+    [Fact]
+    public void AbsentProviderOptionsAreAnEmptyBag()
+    {
+        Assert.Equal(0, new ReaderConfig().Options.Count);
+
+        var settings = Load("""{ "providers": { "codex": { "enabled": true } } }""");
+        settings.Normalize();
+        Assert.Equal(0, settings.Providers["codex"].Options.Count);
+        Assert.True(settings.Providers["codex"].Options.GetBool("showExtraLimits", true));
+
+        Assert.Equal(0, settings.ForProvider("opencode").Options.Count);
+
+        var explicitNull = Load("""{ "providers": { "codex": { "options": null } } }""");
+        explicitNull.Normalize();
+        Assert.NotNull(explicitNull.Providers["codex"].Options);
+        Assert.True(explicitNull.Providers["codex"].Options.GetBool("showExtraLimits", true));
+    }
+
+    /// <summary>
+    /// A malformed bag never fails the load: a non-object <c>options</c> is empty, and a value of the
+    /// wrong type reads as the default while the rest of the provider's settings still apply.
+    /// </summary>
+    [Theory]
+    [InlineData("\"yes\"")]
+    [InlineData("[true]")]
+    [InlineData("42")]
+    [InlineData("true")]
+    public void ANonObjectProviderOptionsIsAnEmptyBag(string options)
+    {
+        var settings = Load($$"""{ "providers": { "codex": { "busyIntervalSeconds": 45, "options": {{options}} } } }""");
+        settings.Normalize();
+
+        Assert.Equal(45, settings.Providers["codex"].BusyIntervalSeconds);
+        Assert.Equal(0, settings.Providers["codex"].Options.Count);
+        Assert.True(settings.Providers["codex"].Options.GetBool("showExtraLimits", true));
+    }
+
+    [Theory]
+    [InlineData("\"false\"")]
+    [InlineData("0")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    public void AWrongTypedOptionValueReadsAsTheDefault(string value)
+    {
+        var settings = Load($$"""{ "providers": { "codex": { "options": { "showExtraLimits": {{value}} } } } }""");
+        settings.Normalize();
+
+        Assert.True(settings.Providers["codex"].Options.GetBool("showExtraLimits", true));
+        Assert.False(settings.Providers["codex"].Options.GetBool("showExtraLimits", false));
+    }
+
+    [Fact]
+    public void AWrongTypedStringOptionReadsAsTheDefault()
+    {
+        var settings = Load("""{ "providers": { "antigravity": { "options": { "mode": 3, "other": true } } } }""");
+        settings.Normalize();
+
+        Assert.Equal("d", settings.Providers["antigravity"].Options.GetString("mode", "d"));
+        Assert.Equal("d", settings.Providers["antigravity"].Options.GetString("other", "d"));
+    }
+
     private static QuotaDeckSettings Load(string json) =>
         JsonSerializer.Deserialize<QuotaDeckSettings>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
 }

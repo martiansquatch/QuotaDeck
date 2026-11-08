@@ -13,7 +13,7 @@ contract.
   logged.
 - **Usage** (`CodexUsage.cs`): `GET https://chatgpt.com/backend-api/wham/usage` — the main
   primary/secondary windows, the Spark and code-review extras (grouped, deduplicated, switchable
-  with `ShowExtraLimits`, default on), and the credit seat (`spend_control.individual_limit`) when
+  with `providers.codex.options.showExtraLimits` in `config.json`, default on), and the credit seat (`spend_control.individual_limit`) when
   an account has no rolling windows. Labels derive from the reported window length, so a free
   plan's 30-day primary is a "Monthly limit" rather than nothing.
 - **Reset credits** (`CodexResetCredits.cs`): `GET .../wham/rate-limit-reset-credits` is fetched
@@ -56,8 +56,6 @@ account.
 
 ## Known gaps
 
-- `ShowExtraLimits` is a reader/module property, not a `config.json` setting — core's
-  `ReaderConfig` has no per-provider options bag.
 - Reset credits are parsed but not attached to the snapshot (no core field).
 - The reader host on `main` discovers `CodexModule` and builds the default-profile reader with the
   defaults; nothing extra is needed to wire it up.

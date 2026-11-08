@@ -40,6 +40,14 @@ public sealed class ReaderConfig
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public RateLimitBackoff RateLimitBackoff { get; set; } = RateLimitBackoff.Ladder;
 
+    /// <summary>
+    /// The provider's own options, read by its reader module with its own defaults (for example
+    /// Codex's <c>showExtraLimits</c>). Missing or malformed means every option takes its default;
+    /// see <see cref="ProviderOptions"/>.
+    /// </summary>
+    [JsonPropertyName("options")]
+    public ProviderOptions Options { get; set; } = new();
+
     public TimeSpan BusyInterval => TimeSpan.FromSeconds(this.BusyIntervalSeconds);
 
     public TimeSpan IdleInterval => TimeSpan.FromSeconds(this.IdleIntervalSeconds);
@@ -60,6 +68,7 @@ public sealed class ReaderConfig
         this.RateLimitBackoff = Enum.IsDefined(this.RateLimitBackoff)
             ? this.RateLimitBackoff
             : RateLimitBackoff.Ladder;
+        this.Options ??= new ProviderOptions();
     }
 
     private static double Positive(double value, double fallback) =>
