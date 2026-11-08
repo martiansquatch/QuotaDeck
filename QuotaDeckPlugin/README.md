@@ -5,8 +5,9 @@ LCD keys of the Logitech MX Creative Keypad.
 
 **Status: Phase 2c ("plugin host").** The state engine in `core/` is joined by the plugin's reader
 host and seven provider keys: the host discovers provider modules, fetches on the schedule, keeps
-the latest reading per provider, and raises notifications and the panel pulse. No provider reader is
-implemented yet — every key says "not installed" unless a fixture stands in for it.
+the latest reading per provider, and raises notifications and the panel pulse. Claude, Codex,
+OpenCode, Antigravity and Cursor have working readers under `readers/<Provider>/`; Muse and Devin
+have none yet, so their keys say "not installed" unless a fixture stands in for them.
 
 ## Requirements
 
@@ -94,7 +95,8 @@ is the same ladder with the whole wait, hint included, inside the 900 s cap — 
 (`OpenCodeProvider.swift:206-211`, pinned by its reader in a follow-up); `"Flat"` waits
 `max(60 s, hint)` on every 429 with no doubling — Codex (`CodexLocalProvider.swift:161-173`, pinned
 by its reader), Devin (`DevinLocalProvider.swift:64`) and Muse (`MuseLocalProvider.swift:96`).
-Cursor has no backoff logic of its own. Whichever the setting says, the deadline is persisted per
+Cursor has no backoff logic of its own: its reader reports a 429 as `HTTP 429`, as Codenotch does,
+and leaves the setting unpinned. Whichever the setting says, the deadline is persisted per
 reader, so a relaunch cannot walk back into the limit, and a flat wait never spends the ladder's
 rungs.
 
