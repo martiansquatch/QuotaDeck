@@ -11,10 +11,12 @@ What is here:
 - `ClaudeUsageCli` / `ClaudeStandaloneCli` — where `claude` is found, how `/usage` is run, and what
   its text means.
 - `ClaudeProfile` — `~/.claude` and `~/.claude-<slug>` discovery, naming and the account file.
-- `ClaudeCredentials` / `CredentialCache` — the keychain item and how rarely it is read;
+- `ClaudeCredentials` — the keychain item and how rarely it is read;
   `ClaudeTokenRefresher` — the `claude -p` renewal, driven from the plugin's tick.
 - `../Shared/MacKeychain.cs` — the keychain seam (`IKeychain`) Cursor, Muse and Antigravity will
   reuse: attributes-only enumeration, then one data read with interaction off.
+- `../Shared/CredentialCache.cs` — `CredentialCache<T>`, which holds a borrowed credential so the
+  keychain is read only when the item has moved; shared with the Cursor and Muse readers.
 
 Only the default profile (`~/.claude`) is drawn in this build; discovery finds the other logins and
 logs them. Reset credits (`cedar_ember`) have no field in `QuotaDeck.Core`'s snapshot and are not
