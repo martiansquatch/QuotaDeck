@@ -25,9 +25,9 @@ account and reported zero usage for it.
   account `cursor-user`, newest item wins), paired with the account id from
   `~/.cursor/cli-config.json` (`authInfo.authId`, then `authInfo.userId`, then the JWT `sub`). The
   keychain read goes through the shared `MacKeychain` with interaction off, so it can never prompt.
-  The token is held in Claude's `CredentialCache<T>` and read again only when the item's
-  modification date moves or the server rejects the session. An expired JWT `exp` reads as
-  `CredentialExpired`: the last reading is kept and aged.
+  The token is held in `CredentialCache<T>`, the in-memory sign-in cache, and read again only when
+  the item's modification date moves or the server rejects the session. An expired JWT `exp` reads
+  as `CredentialExpired`: the last reading is kept and aged.
 - **Usage** (`CursorUsage.cs`): `GET https://cursor.com/api/usage-summary` with
   `Cookie: WorkosCursorSessionToken={accountId}::{accessToken}` and `Accept: application/json`, 15 s
   budget. Windows:
