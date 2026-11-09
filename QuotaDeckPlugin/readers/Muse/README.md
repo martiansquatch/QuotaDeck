@@ -15,8 +15,8 @@ Port of Codenotch's Muse data path (`Sources/Providers/MuseLocalProvider.swift`,
   item `ai.meta.dev.credentials` / account `meta` (the item's JSON `api_key`). The newest item is
   enumerated without prompting and read by persistent reference with interaction off; a refusal is
   retried through `/usr/bin/security find-generic-password -a meta -s ai.meta.dev.credentials -w`,
-  as the Claude and Antigravity readers do. The key is held in the Claude reader's
-  `CredentialCache<T>` (it never expires on a clock) until the server rejects it. QuotaDeck never
+  as the Claude and Antigravity readers do. The key is held in `CredentialCache<T>`, the in-memory
+  sign-in cache (it never expires on a clock), until the server rejects it. QuotaDeck never
   signs in, refreshes or writes the key, and never logs it.
 - **Quota** (`MuseReader.cs`, `MuseUsage.cs`): Meta publishes the 5-hour and weekly percentages in
   one place only, a `response.subscription_usage` frame inside a `/v1/responses` SSE stream. Each
