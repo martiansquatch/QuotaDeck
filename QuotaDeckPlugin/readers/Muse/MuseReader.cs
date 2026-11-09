@@ -82,7 +82,7 @@ public sealed class MuseReader : UsageReaderBase
 
     /// <summary>
     /// Muse waits a flat <c>max(60 s, hint)</c> after every 429, never the doubling ladder
-    /// (MuseLocalProvider.swift:106-108; the plugin README cites the same rule as line 96).
+    /// (MuseLocalProvider.swift:106-108).
     /// </summary>
     protected override RateLimitBackoff RateLimitBackoffStyle => RateLimitBackoff.Flat;
 

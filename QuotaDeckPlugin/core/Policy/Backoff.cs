@@ -50,7 +50,7 @@ public static class Backoff
     /// <summary>
     /// <c>max(60, retryAfter ?? 0)</c> seconds, with no ladder: the flat wait Codex, Devin and
     /// Muse use on every 429 (<c>CodexLocalProvider.swift</c>, <c>DevinLocalProvider.swift:64</c>,
-    /// <c>MuseLocalProvider.swift:96</c>). The floor is the same one the ladder starts from; there
+    /// <c>MuseLocalProvider.swift:106-108</c>). The floor is the same one the ladder starts from; there
     /// is no attempt parameter because the wait never climbs.
     /// </summary>
     public static TimeSpan Flat(TimeSpan? retryAfter = null)
