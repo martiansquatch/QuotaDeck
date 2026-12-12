@@ -1,4 +1,4 @@
-namespace QuotaDeck.Readers.Claude;
+namespace QuotaDeck.Readers.Shared;
 
 // Port of Codenotch Sources/Providers/CredentialCache.swift (final class CredentialCache<Credential>:
 // value(itemModifiedAt:reload:), held, forget()), with the reload made async because the refusal

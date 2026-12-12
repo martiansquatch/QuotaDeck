@@ -13,7 +13,8 @@ provider: the same credential sources, the same endpoints, the same
 error-to-status mapping. A reader that cannot answer says so (`stale`,
 `needsAuth`, `error`, ...) and never invents a number.
 
-Providers: Claude, Codex, OpenCode Go, Antigravity, Cursor, Muse, Devin.
+Providers: Claude, Codex, OpenCode Go, Antigravity, Cursor, Muse and Devin all have working
+readers; none is still planned.
 
 Status: early development. macOS first; Windows later.
 

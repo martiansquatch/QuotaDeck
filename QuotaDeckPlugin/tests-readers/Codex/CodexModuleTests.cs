@@ -92,9 +92,49 @@ public class CodexModuleTests
         Assert.Empty(messages);
     }
 
-    private static ReaderContext Context() => new()
+    /// <summary>
+    /// <c>providers.codex.options.showExtraLimits</c> in config.json switches the extra windows:
+    /// absent means the module's default (on), a boolean wins, and a wrong-typed value is ignored.
+    /// </summary>
+    [Theory]
+    [InlineData(null, true, true)]
+    [InlineData(null, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, true)]
+    public void ShowExtraLimitsComesFromTheProviderOptions(bool? configured, bool moduleDefault, bool expected)
     {
-        Config = new ReaderConfig(),
+        using var home = new CodexTestHome();
+        home.WithLayout(new Dictionary<string, string[]> { [".codex"] = ["auth.json"] });
+
+        var config = new ReaderConfig();
+        if (configured is { } value)
+        {
+            config.Options.Set(CodexModule.ShowExtraLimitsOption, value);
+        }
+
+        var module = new CodexModule { HomeDirectory = home.Root, ShowExtraLimits = moduleDefault };
+        var reader = Assert.IsType<CodexReader>(module.CreateReader(Context(config)));
+
+        Assert.Equal(expected, reader.ShowExtraLimits);
+    }
+
+    [Fact]
+    public void AWrongTypedShowExtraLimitsLeavesTheDefault()
+    {
+        using var home = new CodexTestHome();
+        home.WithLayout(new Dictionary<string, string[]> { [".codex"] = ["auth.json"] });
+
+        var config = new ReaderConfig();
+        config.Options.Set(CodexModule.ShowExtraLimitsOption, "false");
+
+        var reader = Assert.IsType<CodexReader>(new CodexModule { HomeDirectory = home.Root }.CreateReader(Context(config)));
+
+        Assert.True(reader.ShowExtraLimits);
+    }
+
+    private static ReaderContext Context(ReaderConfig? config = null) => new()
+    {
+        Config = config ?? new ReaderConfig(),
         StateStore = new InMemoryReaderStateStore(),
         TimeProvider = new FakeClock(DateTimeOffset.FromUnixTimeSeconds(1_800_000_000)),
         DataDirectory = Path.Combine(Path.GetTempPath(), "quotadeck-module-tests"),

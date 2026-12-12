@@ -3,10 +3,21 @@
 C# plugin for the Logi Actions SDK that renders QuotaDeck's provider quota faces on the nine 118 px
 LCD keys of the Logitech MX Creative Keypad.
 
-**Status: Phase 2c ("plugin host").** The state engine in `core/` is joined by the plugin's reader
-host and seven provider keys: the host discovers provider modules, fetches on the schedule, keeps
-the latest reading per provider, and raises notifications and the panel pulse. No provider reader is
-implemented yet — every key says "not installed" unless a fixture stands in for it.
+**Status: seven readers working, none planned.** The state engine in `core/` is joined by the
+plugin's reader host and seven provider keys: the host discovers provider modules, fetches on the
+schedule, keeps the latest reading per provider, and raises notifications and the panel pulse.
+
+- **Working readers:** Claude (PRs #9, #13), Codex (#5), OpenCode (#6, #12), Antigravity (#8),
+  Cursor, Muse and Devin (branches `reader/cursor`, `reader/muse` and `reader/devin`, no PR numbers
+  yet), each a port of its Codenotch provider with its own test coverage in `tests-readers/`.
+- **Planned (stubs only):** none. Every `readers/<Provider>/` folder now holds a reader, so a key
+  says "not installed" only when its provider is disabled in `config.json`.
+- **429 hold-off:** per-reader backoff styles (`Ladder` and `Flat` in PR #10, `LadderCapped` in
+  #11) on top of the persisted per-reader deadline, plus the `ReaderManaged` hold-off scope
+  (PRs #11-#14), have landed; OpenCode pins the capped ladder, Codex, Devin and Muse the flat wait,
+  and Claude manages its own hold-off; Cursor pins nothing (details below).
+- **Not yet checked on hardware:** no human has done the on-keypad visual check yet (see
+  [Seeing it on the keypad](#seeing-it-on-the-keypad)); everything above is verified by tests only.
 
 ## Requirements
 
@@ -81,8 +92,26 @@ killall LogiPluginService
   unchanged.
 - `providers` is per-reader enablement, schedule and rate-limit behaviour, keyed by reader id:
   `enabled`, `busyIntervalSeconds`, `idleIntervalSeconds`, `staleAfterMinutes`,
-  `rateLimitBackoff`. A provider missing from the file gets the defaults (enabled, 30 s busy, 5 min
-  idle, 15 min stale, `"Ladder"`).
+  `rateLimitBackoff`, `options`. A provider missing from the file gets the defaults (enabled, 30 s
+  busy, 5 min idle, 15 min stale, `"Ladder"`, no options).
+- `options` is the provider's own settings, read by its reader with its own defaults. Parsing is
+  tolerant: a missing `options` (or one that is not an object) means every option takes its default,
+  keys are matched ignoring case, a key no reader asks for is kept but ignored, and a value of the
+  wrong type (say `"false"` in quotes) reads as the default. Options today:
+
+  | Provider | Key | Type | Default | Effect |
+  | --- | --- | --- | --- | --- |
+  | `codex` | `showExtraLimits` | bool | `true` | Read the extra Spark / code-review windows |
+
+  Example, switching Codex's extra windows off:
+
+  ```json
+  "providers": {
+    "codex": { "options": { "showExtraLimits": false } }
+  }
+  ```
+
+  An option is read when the provider's reader is created, i.e. at plugin load.
 - `order` is the face order (provider ids, first is leftmost). Stored ids no provider claims are
   ignored, and providers the order has never seen are appended at the end.
 
@@ -91,10 +120,12 @@ default) starts at 60 s, doubles for each 429 in a row and stops at 900 s with t
 `Retry-After` only ever raising the floor — Codenotch's Claude
 (`Sources/Providers/ClaudeOAuthProvider.swift`, `backoff(forAttempt:retryAfter:)`); `"LadderCapped"`
 is the same ladder with the whole wait, hint included, inside the 900 s cap — Codenotch's OpenCode
-(`OpenCodeProvider.swift:206-211`, pinned by its reader in a follow-up); `"Flat"` waits
+(`OpenCodeProvider.swift:206-211`, pinned by its reader); `"Flat"` waits
 `max(60 s, hint)` on every 429 with no doubling — Codex (`CodexLocalProvider.swift:161-173`, pinned
-by its reader), Devin (`DevinLocalProvider.swift:64`) and Muse (`MuseLocalProvider.swift:96`).
-Cursor has no backoff logic of its own. Whichever the setting says, the deadline is persisted per
+by its reader), Devin (`DevinLocalProvider.swift:64`, pinned by its reader) and Muse
+(`MuseLocalProvider.swift:106-108`, pinned by its reader).
+Cursor has no backoff logic of its own: its reader reports a 429 as `HTTP 429`, as Codenotch does,
+and leaves the setting unpinned. Whichever the setting says, the deadline is persisted per
 reader, so a relaunch cannot walk back into the limit, and a flat wait never spends the ladder's
 rungs.
 
@@ -107,7 +138,7 @@ that actually asked that source may reset the ladder and clear the deadline on s
 rung and write one on a 429; a replayed hold-off and a cache answer leave both alone. That is the
 shape of Codenotch's Claude provider, whose hold-off sits inside the keychain step
 (`Sources/Providers/ClaudeOAuthProvider.swift:303-309`) after the Desktop cache and CLI steps have
-had their chance; the Claude reader adopts it in a follow-up.
+had their chance; the Claude reader uses this scope.
 
 ## Keys and the host
 
