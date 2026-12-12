@@ -3,10 +3,20 @@
 C# plugin for the Logi Actions SDK that renders QuotaDeck's provider quota faces on the nine 118 px
 LCD keys of the Logitech MX Creative Keypad.
 
-**Status: Phase 2c ("plugin host").** The state engine in `core/` is joined by the plugin's reader
-host and seven provider keys: the host discovers provider modules, fetches on the schedule, keeps
-the latest reading per provider, and raises notifications and the panel pulse. No provider reader is
-implemented yet — every key says "not installed" unless a fixture stands in for it.
+**Status: four readers working, three planned.** The state engine in `core/` is joined by the
+plugin's reader host and seven provider keys: the host discovers provider modules, fetches on the
+schedule, keeps the latest reading per provider, and raises notifications and the panel pulse.
+
+- **Working readers:** Claude (PRs #9, #13), Codex (#5), OpenCode (#6, #12) and Antigravity (#8),
+  each a port of its Codenotch provider with its own test coverage in `tests-readers/`.
+- **Planned (stubs only):** Cursor, Muse and Devin. Their `readers/<Provider>/` folders hold a
+  one-line README and no code, so their keys say "not installed" unless a fixture stands in.
+- **429 hold-off:** per-reader backoff styles (`Ladder` and `Flat` in PR #10, `LadderCapped` in
+  #11) on top of the persisted per-reader deadline, plus the `ReaderManaged` hold-off scope
+  (PRs #11-#14), have landed; OpenCode pins the capped ladder, Codex the flat wait, and Claude
+  manages its own hold-off (details below).
+- **Not yet checked on hardware:** no human has done the on-keypad visual check yet (see
+  [Seeing it on the keypad](#seeing-it-on-the-keypad)); everything above is verified by tests only.
 
 ## Requirements
 
@@ -109,7 +119,7 @@ default) starts at 60 s, doubles for each 429 in a row and stops at 900 s with t
 `Retry-After` only ever raising the floor — Codenotch's Claude
 (`Sources/Providers/ClaudeOAuthProvider.swift`, `backoff(forAttempt:retryAfter:)`); `"LadderCapped"`
 is the same ladder with the whole wait, hint included, inside the 900 s cap — Codenotch's OpenCode
-(`OpenCodeProvider.swift:206-211`, pinned by its reader in a follow-up); `"Flat"` waits
+(`OpenCodeProvider.swift:206-211`, pinned by its reader); `"Flat"` waits
 `max(60 s, hint)` on every 429 with no doubling — Codex (`CodexLocalProvider.swift:161-173`, pinned
 by its reader), Devin (`DevinLocalProvider.swift:64`) and Muse (`MuseLocalProvider.swift:96`).
 Cursor has no backoff logic of its own. Whichever the setting says, the deadline is persisted per
@@ -125,7 +135,7 @@ that actually asked that source may reset the ladder and clear the deadline on s
 rung and write one on a 429; a replayed hold-off and a cache answer leave both alone. That is the
 shape of Codenotch's Claude provider, whose hold-off sits inside the keychain step
 (`Sources/Providers/ClaudeOAuthProvider.swift:303-309`) after the Desktop cache and CLI steps have
-had their chance; the Claude reader adopts it in a follow-up.
+had their chance; the Claude reader uses this scope.
 
 ## Keys and the host
 
