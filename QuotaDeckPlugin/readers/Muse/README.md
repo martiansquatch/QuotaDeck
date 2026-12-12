@@ -48,7 +48,7 @@ rescue cannot get past → `AccessDenied` (not asked again while the item is unc
 
 Muse pins `RateLimitBackoffStyle` to `RateLimitBackoff.Flat`, whatever `config.json` says: every
 429 waits `max(60 s, Retry-After)` with no doubling, matching `MuseLocalProvider.swift:106-108` on
-current Codenotch `main` (the plugin README and core comments cite it as line 96). As in Swift, the
+current Codenotch `main` (the plugin README and core comments cite the same lines). As in Swift, the
 hint is read as a plain number of seconds: an HTTP date is not a number there and falls to 60 s,
 and a non-finite hint waits 60 s. The hold-off covers the whole read, so no request is spent while
 it stands.
