@@ -30,15 +30,27 @@ public sealed class ReaderConfig
     public double StaleAfterMinutes { get; set; } = RefreshSchedule.StaleAfterMinutes;
 
     /// <summary>
-    /// How this reader waits after a 429: the <see cref="RateLimitBackoff.Ladder"/> (the default;
-    /// Claude, OpenCode) or the flat <see cref="RateLimitBackoff.Flat"/> (Codex, Devin, Muse).
-    /// Written as a name in config.json. A reader whose provider's Swift counterpart pins a choice
-    /// says so in its own file and this value is not consulted — see
-    /// <c>UsageReaderBase.RateLimitBackoffStyle</c>.
+    /// How this reader waits after a 429: <see cref="RateLimitBackoff.Ladder"/> (the default),
+    /// <see cref="RateLimitBackoff.LadderCapped"/> or <see cref="RateLimitBackoff.Flat"/>. Written as
+    /// a name in config.json. A reader whose provider's Swift counterpart pins a choice overrides
+    /// <c>UsageReaderBase.RateLimitBackoffStyle</c> and this value is not consulted: Codex pins
+    /// <c>Flat</c> and OpenCode pins <c>LadderCapped</c>. Claude and Antigravity do not pin, so they
+    /// follow this value and get the ladder by default (Claude's reader takes the
+    /// <c>ReaderManaged</c> hold-off scope, which changes where the deadline is checked, not how long
+    /// the wait is). Devin and Muse would want <c>Flat</c>, and Cursor, which has no backoff logic of
+    /// its own, would follow this value, but none of the three has a reader yet.
     /// </summary>
     [JsonPropertyName("rateLimitBackoff")]
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public RateLimitBackoff RateLimitBackoff { get; set; } = RateLimitBackoff.Ladder;
+
+    /// <summary>
+    /// The provider's own options, read by its reader module with its own defaults (for example
+    /// Codex's <c>showExtraLimits</c>). Missing or malformed means every option takes its default;
+    /// see <see cref="ProviderOptions"/>.
+    /// </summary>
+    [JsonPropertyName("options")]
+    public ProviderOptions Options { get; set; } = new();
 
     public TimeSpan BusyInterval => TimeSpan.FromSeconds(this.BusyIntervalSeconds);
 
@@ -60,6 +72,7 @@ public sealed class ReaderConfig
         this.RateLimitBackoff = Enum.IsDefined(this.RateLimitBackoff)
             ? this.RateLimitBackoff
             : RateLimitBackoff.Ladder;
+        this.Options ??= new ProviderOptions();
     }
 
     private static double Positive(double value, double fallback) =>

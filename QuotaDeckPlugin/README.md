@@ -81,8 +81,26 @@ killall LogiPluginService
   unchanged.
 - `providers` is per-reader enablement, schedule and rate-limit behaviour, keyed by reader id:
   `enabled`, `busyIntervalSeconds`, `idleIntervalSeconds`, `staleAfterMinutes`,
-  `rateLimitBackoff`. A provider missing from the file gets the defaults (enabled, 30 s busy, 5 min
-  idle, 15 min stale, `"Ladder"`).
+  `rateLimitBackoff`, `options`. A provider missing from the file gets the defaults (enabled, 30 s
+  busy, 5 min idle, 15 min stale, `"Ladder"`, no options).
+- `options` is the provider's own settings, read by its reader with its own defaults. Parsing is
+  tolerant: a missing `options` (or one that is not an object) means every option takes its default,
+  keys are matched ignoring case, a key no reader asks for is kept but ignored, and a value of the
+  wrong type (say `"false"` in quotes) reads as the default. Options today:
+
+  | Provider | Key | Type | Default | Effect |
+  | --- | --- | --- | --- | --- |
+  | `codex` | `showExtraLimits` | bool | `true` | Read the extra Spark / code-review windows |
+
+  Example, switching Codex's extra windows off:
+
+  ```json
+  "providers": {
+    "codex": { "options": { "showExtraLimits": false } }
+  }
+  ```
+
+  An option is read when the provider's reader is created, i.e. at plugin load.
 - `order` is the face order (provider ids, first is leftmost). Stored ids no provider claims are
   ignored, and providers the order has never seen are appended at the end.
 
