@@ -37,8 +37,8 @@ public sealed class ReaderConfig
     /// <c>Flat</c> and OpenCode pins <c>LadderCapped</c>. Claude and Antigravity do not pin, so they
     /// follow this value and get the ladder by default (Claude's reader takes the
     /// <c>ReaderManaged</c> hold-off scope, which changes where the deadline is checked, not how long
-    /// the wait is). Devin and Muse would want <c>Flat</c>, and Cursor, which has no backoff logic of
-    /// its own, would follow this value, but none of the three has a reader yet.
+    /// the wait is). Devin and Muse pin <c>Flat</c> as well, and Cursor, which has no backoff logic
+    /// of its own, does not pin and follows this value.
     /// </summary>
     [JsonPropertyName("rateLimitBackoff")]
     [JsonConverter(typeof(JsonStringEnumConverter))]
