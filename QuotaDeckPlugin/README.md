@@ -3,19 +3,19 @@
 C# plugin for the Logi Actions SDK that renders QuotaDeck's provider quota faces on the nine 118 px
 LCD keys of the Logitech MX Creative Keypad.
 
-**Status: six readers working, one planned.** The state engine in `core/` is joined by the
+**Status: seven readers working, none planned.** The state engine in `core/` is joined by the
 plugin's reader host and seven provider keys: the host discovers provider modules, fetches on the
 schedule, keeps the latest reading per provider, and raises notifications and the panel pulse.
 
 - **Working readers:** Claude (PRs #9, #13), Codex (#5), OpenCode (#6, #12), Antigravity (#8),
-  Cursor and Devin (branches `reader/cursor` and `reader/devin`, no PR numbers yet), each a port of
-  its Codenotch provider with its own test coverage in `tests-readers/`.
-- **Planned (stubs only):** Muse. Its `readers/Muse/` folder holds a one-line README and no code,
-  so its key says "not installed" unless a fixture stands in.
+  Cursor, Muse and Devin (branches `reader/cursor`, `reader/muse` and `reader/devin`, no PR numbers
+  yet), each a port of its Codenotch provider with its own test coverage in `tests-readers/`.
+- **Planned (stubs only):** none. Every `readers/<Provider>/` folder now holds a reader, so a key
+  says "not installed" only when its provider is disabled in `config.json`.
 - **429 hold-off:** per-reader backoff styles (`Ladder` and `Flat` in PR #10, `LadderCapped` in
   #11) on top of the persisted per-reader deadline, plus the `ReaderManaged` hold-off scope
-  (PRs #11-#14), have landed; OpenCode pins the capped ladder, Codex and Devin the flat wait, and
-  Claude manages its own hold-off; Cursor pins nothing (details below).
+  (PRs #11-#14), have landed; OpenCode pins the capped ladder, Codex, Devin and Muse the flat wait,
+  and Claude manages its own hold-off; Cursor pins nothing (details below).
 - **Not yet checked on hardware:** no human has done the on-keypad visual check yet (see
   [Seeing it on the keypad](#seeing-it-on-the-keypad)); everything above is verified by tests only.
 
@@ -123,7 +123,7 @@ is the same ladder with the whole wait, hint included, inside the 900 s cap — 
 (`OpenCodeProvider.swift:206-211`, pinned by its reader); `"Flat"` waits
 `max(60 s, hint)` on every 429 with no doubling — Codex (`CodexLocalProvider.swift:161-173`, pinned
 by its reader), Devin (`DevinLocalProvider.swift:64`, pinned by its reader) and Muse
-(`MuseLocalProvider.swift:96`).
+(`MuseLocalProvider.swift:106-108`, pinned by its reader).
 Cursor has no backoff logic of its own: its reader reports a 429 as `HTTP 429`, as Codenotch does,
 and leaves the setting unpinned. Whichever the setting says, the deadline is persisted per
 reader, so a relaunch cannot walk back into the limit, and a flat wait never spends the ladder's

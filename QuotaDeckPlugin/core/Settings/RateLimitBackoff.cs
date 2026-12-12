@@ -18,7 +18,7 @@ namespace QuotaDeck.Core.Settings;
 /// <see cref="Flat"/> — a flat <c>max(60 s, hint)</c> on every 429, no doubling. That is Codex
 /// (<c>Sources/Providers/CodexLocalProvider.swift</c>, <c>retryAfter(from:now:)</c> and the
 /// sixty-second floor in the 429 branch), Devin (<c>DevinLocalProvider.swift:64</c>) and Muse
-/// (<c>MuseLocalProvider.swift:96</c>).
+/// (<c>MuseLocalProvider.swift:106-108</c>).
 /// </description></item>
 /// </list>
 /// Cursor has no backoff logic of its own.
